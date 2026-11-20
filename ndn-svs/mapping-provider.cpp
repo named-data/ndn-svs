@@ -18,15 +18,12 @@
 #include "tlv.hpp"
 
 #include <algorithm>
-#include <limits>
 #include <set>
 
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/post.hpp>
 
 namespace ndn::svs {
-
-static constexpr uint64_t BOOTSTRAP_TIME_NAME_SCALE = 1000;
 
 static inline Name
 makeMappingKey(const NodeID& nodeId, BootstrapTime bootstrapTime, SeqNo seqNo)
@@ -337,12 +334,9 @@ MappingProvider::fetchNameMapping(const MissingDataInfo& info,
 Name
 MappingProvider::getMappingQueryDataName(const MissingDataInfo& info)
 {
-  if (info.bootstrapTime > std::numeric_limits<uint64_t>::max() / BOOTSTRAP_TIME_NAME_SCALE)
-    NDN_THROW(std::overflow_error("bootstrap time exceeds the timestamp name range"));
   Name name = Name(info.nodeId).append(m_syncPrefix);
   return name
-    .append(ndn::name::Component::fromNumber(info.bootstrapTime * BOOTSTRAP_TIME_NAME_SCALE,
-                                             ndn::tlv::TimestampNameComponent))
+    .append(ndn::name::Component::fromNumber(info.bootstrapTime, ndn::tlv::TimestampNameComponent))
     .append("MAPPING")
     .appendSequenceNumber(info.low)
     .appendSequenceNumber(info.high);
@@ -365,11 +359,7 @@ MappingProvider::parseMappingQueryDataName(const Name& name)
   if (!hasValidPrefix || !hasValidSuffix) {
     NDN_THROW(std::invalid_argument("invalid SVS-PS Mapping query name"));
   }
-  const auto timestamp = name.get(-4).toNumber();
-  if (timestamp % BOOTSTRAP_TIME_NAME_SCALE != 0)
-    NDN_THROW(
-      std::invalid_argument("mapping timestamp does not encode an integral bootstrap time"));
-  info.bootstrapTime = timestamp / BOOTSTRAP_TIME_NAME_SCALE;
+  info.bootstrapTime = name.get(-4).toNumber();
   info.low = name.get(-2).toSequenceNumber();
   info.high = name.get(-1).toSequenceNumber();
   if (info.low == 0 || info.high < info.low)

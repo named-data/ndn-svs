@@ -215,7 +215,7 @@ BOOST_AUTO_TEST_CASE(PublicationNameIncludesSessionAndTypedSequence)
   BOOST_REQUIRE_EQUAL(name.size(), 4);
   BOOST_CHECK_EQUAL(name.getPrefix(2), "/node/group");
   BOOST_CHECK(name.at(2).isTimestamp());
-  BOOST_CHECK_EQUAL(name.at(2).toNumber(), 1700000000000ULL);
+  BOOST_CHECK_EQUAL(name.at(2).toNumber(), 1700000000ULL);
   BOOST_CHECK(name.at(3).isSequenceNumber());
   BOOST_CHECK_EQUAL(name.at(3).toSequenceNumber(), 7);
   BOOST_CHECK(name != sync.getDataName("/node", 1700000001, 7));

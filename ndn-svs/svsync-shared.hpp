@@ -19,8 +19,6 @@
 
 #include "svsync-base.hpp"
 
-#include <limits>
-
 namespace ndn::svs {
 
 /**
@@ -28,7 +26,7 @@ namespace ndn::svs {
  *
  * Sync Interests use <grp-prefix>/s/v=3/<parameters-digest>
  * Data is produced as <grp-prefix>/d/<node-id>/t=<timestamp>/seq=<seq>
- * The timestamp component encodes bootstrapTime * 1000, with bootstrapTime in Unix seconds.
+ * The timestamp component encodes the bootstrap time in Unix seconds.
  * Both prefixes use multicast strategy, so all nodes receive
  * data interests for all other nodes.
  */
@@ -56,13 +54,9 @@ public:
   Name
   getDataName(const NodeID& nid, const BootstrapTime& bootstrapTime, const SeqNo& seqNo) override
   {
-    constexpr uint64_t BOOTSTRAP_TIME_NAME_SCALE = 1000;
-    if (bootstrapTime > std::numeric_limits<uint64_t>::max() / BOOTSTRAP_TIME_NAME_SCALE)
-      NDN_THROW(std::overflow_error("bootstrap time exceeds the timestamp name range"));
     return Name(m_dataPrefix)
       .append(nid)
-      .append(name::Component::fromNumber(bootstrapTime * BOOTSTRAP_TIME_NAME_SCALE,
-                                          ndn::tlv::TimestampNameComponent))
+      .append(name::Component::fromNumber(bootstrapTime, ndn::tlv::TimestampNameComponent))
       .appendSequenceNumber(seqNo);
   }
 

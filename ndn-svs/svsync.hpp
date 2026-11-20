@@ -19,8 +19,6 @@
 
 #include "svsync-base.hpp"
 
-#include <limits>
-
 namespace ndn::svs {
 
 /**
@@ -29,7 +27,7 @@ namespace ndn::svs {
  * The data prefix acts as the node ID in the version vector
  * Sync Interests use <sync-prefix>/v=3/<parameters-digest>
  * Data is produced as <data-prefix>/<sync-prefix>/t=<timestamp>/seq=<seq>
- * The timestamp component encodes bootstrapTime * 1000, with bootstrapTime in Unix seconds.
+ * The timestamp component encodes the bootstrap time in Unix seconds.
  */
 class SVSync : public SVSyncBase
 {
@@ -55,13 +53,9 @@ public:
   Name
   getDataName(const NodeID& nid, const BootstrapTime& bootstrapTime, const SeqNo& seqNo) override
   {
-    constexpr uint64_t BOOTSTRAP_TIME_NAME_SCALE = 1000;
-    if (bootstrapTime > std::numeric_limits<uint64_t>::max() / BOOTSTRAP_TIME_NAME_SCALE)
-      NDN_THROW(std::overflow_error("bootstrap time exceeds the timestamp name range"));
     return Name(nid)
       .append(m_syncPrefix)
-      .append(name::Component::fromNumber(bootstrapTime * BOOTSTRAP_TIME_NAME_SCALE,
-                                          ndn::tlv::TimestampNameComponent))
+      .append(name::Component::fromNumber(bootstrapTime, ndn::tlv::TimestampNameComponent))
       .appendSequenceNumber(seqNo);
   }
 };
