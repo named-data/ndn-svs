@@ -25,8 +25,9 @@ namespace ndn::svs {
  * @brief SVSync using arbitrary prefix for data delivery
  *
  * The data prefix acts as the node ID in the version vector
- * Sync core runs under <sync-prefix>
- * Data is produced as <data-prefix>/<sync-prefix>/<seq>
+ * Sync Interests use <sync-prefix>/v=3/<parameters-digest>
+ * Data is produced as <data-prefix>/<sync-prefix>/t=<timestamp>/seq=<seq>
+ * The timestamp component encodes the bootstrap time in Unix seconds.
  */
 class SVSync : public SVSyncBase
 {
@@ -36,20 +37,26 @@ public:
          ndn::Face& face,
          const UpdateCallback& updateCallback,
          const SecurityOptions& securityOptions = SecurityOptions::DEFAULT,
-         std::shared_ptr<DataStore> dataStore = DEFAULT_DATASTORE)
+         std::shared_ptr<DataStore> dataStore = DEFAULT_DATASTORE,
+         std::optional<BootstrapTime> bootstrapTime = std::nullopt)
     : SVSyncBase(syncPrefix,
                  Name(nodePrefix).append(syncPrefix),
                  nodePrefix,
                  face,
                  updateCallback,
                  securityOptions,
-                 std::move(dataStore))
+                 std::move(dataStore),
+                 bootstrapTime)
   {
   }
 
-  Name getDataName(const NodeID& nid, const SeqNo& seqNo) override
+  Name
+  getDataName(const NodeID& nid, const BootstrapTime& bootstrapTime, const SeqNo& seqNo) override
   {
-    return Name(nid).append(m_syncPrefix).appendNumber(seqNo);
+    return Name(nid)
+      .append(m_syncPrefix)
+      .append(name::Component::fromNumber(bootstrapTime, ndn::tlv::TimestampNameComponent))
+      .appendSequenceNumber(seqNo);
   }
 };
 

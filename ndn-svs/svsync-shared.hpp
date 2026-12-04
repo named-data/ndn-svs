@@ -24,8 +24,9 @@ namespace ndn::svs {
 /**
  * @brief SVSync using shared prefix for data delivery
  *
- * Sync core runs under <grp-prefix>/s/
- * Data is produced as <grp-prefix>/d/<node-id>/<seq>
+ * Sync Interests use <grp-prefix>/s/v=3/<parameters-digest>
+ * Data is produced as <grp-prefix>/d/<node-id>/t=<timestamp>/seq=<seq>
+ * The timestamp component encodes the bootstrap time in Unix seconds.
  * Both prefixes use multicast strategy, so all nodes receive
  * data interests for all other nodes.
  */
@@ -37,20 +38,26 @@ public:
                ndn::Face& face,
                const UpdateCallback& updateCallback,
                const SecurityOptions& securityOptions = SecurityOptions::DEFAULT,
-               std::shared_ptr<DataStore> dataStore = DEFAULT_DATASTORE)
+               std::shared_ptr<DataStore> dataStore = DEFAULT_DATASTORE,
+               std::optional<BootstrapTime> bootstrapTime = std::nullopt)
     : SVSyncBase(Name(grpPrefix).append("s"),
                  Name(grpPrefix).append("d"),
                  id,
                  face,
                  updateCallback,
                  securityOptions,
-                 std::move(dataStore))
+                 std::move(dataStore),
+                 bootstrapTime)
   {
   }
 
-  Name getDataName(const NodeID& nid, const SeqNo& seqNo) override
+  Name
+  getDataName(const NodeID& nid, const BootstrapTime& bootstrapTime, const SeqNo& seqNo) override
   {
-    return Name(m_dataPrefix).append(nid).appendNumber(seqNo);
+    return Name(m_dataPrefix)
+      .append(nid)
+      .append(name::Component::fromNumber(bootstrapTime, ndn::tlv::TimestampNameComponent))
+      .appendSequenceNumber(seqNo);
   }
 
   /** @brief Set whether data of other nodes is also cached and served */
