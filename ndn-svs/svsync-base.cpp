@@ -135,7 +135,7 @@ SVSyncBase::prepareDataPacket(const Block& content,
   data->setFreshnessPeriod(freshness);
   data->setContentType(contentType);
   data->setFinalBlock(finalBlock);
-  m_securityOptions.dataSigner->sign(*data);
+  m_securityOptions.outerSigner->sign(*data);
   if (data->wireEncode().size() > std::min(maxPacketSize, ndn::MAX_NDN_PACKET_SIZE))
     return nullptr;
   registerDataPrefix(nid);

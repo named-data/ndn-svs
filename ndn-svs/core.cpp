@@ -275,7 +275,7 @@ SVSyncCore::sendSyncInterest()
   auto encodeParameters = [&] {
     content.encode();
     data.setContent(content);
-    m_securityOptions.dataSigner->sign(data);
+    m_securityOptions.outerSigner->sign(data);
     Block params(ndn::tlv::ApplicationParameters);
     params.push_back(data.wireEncode());
     params.encode();

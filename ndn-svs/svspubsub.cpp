@@ -163,7 +163,7 @@ SVSPubSub::publish(const Name& name,
     Data packet(name);
     packet.setContent(value);
     packet.setFreshnessPeriod(freshnessPeriod);
-    m_securityOptions.pubSigner->sign(packet);
+    m_securityOptions.innerSigner->sign(packet);
     outer = m_svsync.prepareDataPacket(packet.wireEncode(),
                                        std::max(freshnessPeriod, 1_ms),
                                        nid,
@@ -189,7 +189,7 @@ SVSPubSub::publish(const Name& name,
         packet.setFinalBlock(finalBlock);
         packet.setContent(
           value.subspan(i * chunkSize, std::min(chunkSize, value.size() - i * chunkSize)));
-        m_securityOptions.pubSigner->sign(packet);
+        m_securityOptions.innerSigner->sign(packet);
         auto segment = m_svsync.prepareDataPacket(packet.wireEncode(),
                                                   std::max(freshnessPeriod, 1_ms),
                                                   nid,

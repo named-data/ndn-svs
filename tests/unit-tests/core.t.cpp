@@ -170,7 +170,7 @@ BOOST_AUTO_TEST_CASE(SyncInterestContainsDataSignedByConfiguredIdentity)
   KeyChain keyChain("pib-memory:core-signing", "tpm-memory:core-signing");
   auto identity = keyChain.createIdentity("/core/signer");
   SecurityOptions options(keyChain);
-  options.dataSigner->signingInfo = security::signingByIdentity("/core/signer");
+  options.outerSigner->signingInfo = security::signingByIdentity("/core/signer");
   SVSyncCore core(face, syncPrefix, [] (auto&&...) {}, options);
   core.sendInitialInterest();
   runIoUntil(face, [&] {

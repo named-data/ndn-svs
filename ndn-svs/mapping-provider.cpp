@@ -194,7 +194,7 @@ MappingProvider::validateMappingSize(const NodeID& id,
   data.setContent(list.encode());
   data.setFreshnessPeriod(1_s);
   const auto& signer = m_securityOptions.mappingSigner ? m_securityOptions.mappingSigner
-                                                       : m_securityOptions.dataSigner;
+                                                       : m_securityOptions.outerSigner;
   signer->sign(data);
   if (data.wireEncode().size() > ndn::MAX_NDN_PACKET_SIZE)
     NDN_THROW(std::length_error("publication mapping exceeds the packet size limit"));
@@ -244,7 +244,7 @@ MappingProvider::onMappingQuery(const Interest& interest)
   data.setContent(queryResponse.encode());
   data.setFreshnessPeriod(1_s);
   const auto& signer = m_securityOptions.mappingSigner ? m_securityOptions.mappingSigner
-                                                       : m_securityOptions.dataSigner;
+                                                       : m_securityOptions.outerSigner;
   signer->sign(data);
   if (data.wireEncode().size() > ndn::MAX_NDN_PACKET_SIZE)
     return;

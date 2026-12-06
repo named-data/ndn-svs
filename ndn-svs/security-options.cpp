@@ -39,13 +39,13 @@ KeyChainSigner::sign(Data& data) const
 SecurityOptions::SecurityOptions(KeyChain& keyChain)
 {
   auto interest = std::make_shared<KeyChainSigner>(keyChain);
-  auto data = std::make_shared<KeyChainSigner>(keyChain);
-  auto publication = std::make_shared<KeyChainSigner>(keyChain);
-  data->m_mutex = interest->m_mutex;
-  publication->m_mutex = interest->m_mutex;
+  auto outer = std::make_shared<KeyChainSigner>(keyChain);
+  auto inner = std::make_shared<KeyChainSigner>(keyChain);
+  outer->m_mutex = interest->m_mutex;
+  inner->m_mutex = interest->m_mutex;
   interestSigner = std::move(interest);
-  dataSigner = std::move(data);
-  pubSigner = std::move(publication);
+  outerSigner = std::move(outer);
+  innerSigner = std::move(inner);
   interestSigner->signingInfo.setSignedInterestFormat(security::SignedInterestFormat::V03);
 }
 

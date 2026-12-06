@@ -36,8 +36,8 @@ public:
   {
     // Use HMAC signing for State Vector Data and publication Data.
     // Note: this is not generally recommended, but is used here for simplicity
-    ndn::svs::SecurityOptions securityOptions(m_keyChain);
-    securityOptions.dataSigner->signingInfo.setSigningHmacKey("dGhpcyBpcyBhIHNlY3JldCBtZXNzYWdl");
+    ndn::svs::SecurityOptions securityOptions(m_hmacKeyChain);
+    securityOptions.outerSigner->signingInfo.setSigningHmacKey("dGhpcyBpcyBhIHNlY3JldCBtZXNzYWdl");
 
     // Create the SVSync instance
     m_svs = std::make_shared<ndn::svs::SVSync>(
@@ -106,8 +106,8 @@ protected:
 public:
   const Options m_options;
   ndn::Face face;
+  ndn::KeyChain m_hmacKeyChain{"pib-memory:", "tpm-memory:"};
   std::shared_ptr<ndn::svs::SVSyncBase> m_svs;
-  ndn::KeyChain m_keyChain;
 };
 
 int

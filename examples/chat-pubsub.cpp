@@ -40,7 +40,8 @@ public:
     // Use HMAC signing for State Vector Data, outer publication Data, and Mapping Data.
     // Note: this is not generally recommended, but is used here for simplicity
     SecurityOptions secOpts(m_keyChain);
-    secOpts.dataSigner->signingInfo.setSigningHmacKey("dGhpcyBpcyBhIHNlY3JldCBtZXNzYWdl");
+    secOpts.outerSigner = std::make_shared<KeyChainSigner>(m_hmacKeyChain);
+    secOpts.outerSigner->signingInfo.setSigningHmacKey("dGhpcyBpcyBhIHNlY3JldCBtZXNzYWdl");
 
     // Do not fetch publications older than 10 seconds
     SVSPubSubOptions opts;
@@ -137,8 +138,9 @@ protected:
 private:
   const Options m_options;
   ndn::Face face;
-  std::shared_ptr<SVSPubSub> m_svsps;
   ndn::KeyChain m_keyChain;
+  ndn::KeyChain m_hmacKeyChain{"pib-memory:", "tpm-memory:"};
+  std::shared_ptr<SVSPubSub> m_svsps;
 };
 
 int
